@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentación del Proyecto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-deep: #061120;
+      --bg-mid: #0c1d36;
+      --surface: #0f223f;
+      --surface-top: #163058;
+      --accent: #b89a56;
+      --accent-border: rgba(184, 154, 86, 0.78);
+      --text-main: #f4f6fa;
+      --shadow-card: 0 18px 38px rgba(2, 7, 18, 0.45);
+      --shadow-active: 0 24px 48px rgba(2, 7, 18, 0.62);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 50% 45%, #163360 0%, var(--bg-mid) 50%, var(--bg-deep) 100%);
+      overflow-x: hidden;
+    }
+
+    header {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px 32px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      height: 62px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.38));
+    }
+
+    .qr-btn {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-main);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .qr-btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+      transform: translateY(-1px);
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 16px 32px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .menu-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+    }
+
+    .tile {
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: var(--text-main);
+      background: var(--surface);
+      border-radius: 14px;
+      border: 2px solid transparent;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      outline: none;
+      transition:
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.2s ease,
+        box-shadow 0.22s ease;
+    }
+
+    .tile.is-active,
+    .tile:hover,
+    .tile:focus-visible {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--accent-border);
+      box-shadow: var(--shadow-active);
+    }
+
+    .preview-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3.3;
+      padding: 8px;
+      background: linear-gradient(155deg, var(--surface-top) 0%, #0b1b33 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-box:has(.preview-img) .mockup {
+      display: none;
+    }
+
+    .preview-bg {
+      position: absolute;
+      inset: -12px;
+      width: calc(100% + 24px);
+      height: calc(100% + 24px);
+      object-fit: cover;
+      filter: blur(11px) brightness(0.6) saturate(0.9);
+      opacity: 0.3;
+      transform: scale(1.05);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .preview-img {
+      position: relative;
+      z-index: 1;
+      max-width: 100%;
+      max-height: 100%;
+      min-width: 0;
+      min-height: 0;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 6px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+      display: block;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tile.is-active .preview-img,
+    .tile:hover .preview-img {
+      transform: scale(1.03);
+    }
+
+    .mockup {
+      position: relative;
+      z-index: 1;
+      width: 82%;
+      height: 84%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s ease;
+    }
+
+    .tile.is-active .mockup,
+    .tile:hover .mockup {
+      transform: scale(1.04);
+    }
+
+    .mockup-triptico {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      width: 100%;
+      height: 84%;
+      perspective: 600px;
+    }
+
+    .mockup-triptico span {
+      background: linear-gradient(180deg, #f3f5f8 0%, #dde4ef 100%);
+      border-radius: 4px;
+      padding: 10px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.34);
+    }
+
+    .mockup-triptico span:nth-child(1) { transform: rotateY(10deg); }
+    .mockup-triptico span:nth-child(3) { transform: rotateY(-10deg); }
+
+    .mockup-triptico span::before {
+      content: "";
+      height: 22%;
+      border-radius: 2px;
+      background: #17325b;
+    }
+
+    .mockup-triptico span::after {
+      content: "";
+      flex: 1;
+      border-radius: 2px;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(12, 29, 54, 0.25) 0 4px,
+        transparent 4px 10px
+      );
+    }
+
+    .mockup-informe {
+      width: 64%;
+      height: 98%;
+      background: linear-gradient(180deg, #f6f7fa 0%, #e1e7f0 100%);
+      border-radius: 5px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.36);
+    }
+
+    .mockup-informe .m-head {
+      width: 45%;
+      height: 5px;
+      border-radius: 2px;
+      background: var(--accent);
+      margin: 0 auto 3px;
+    }
+
+    .mockup-informe .m-title {
+      width: 82%;
+      height: 9px;
+      border-radius: 2px;
+      background: #102546;
+      margin: 0 auto 6px;
+    }
+
+    .mockup-informe .m-body {
+      flex: 1;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(16, 37, 70, 0.22) 0 4px,
+        transparent 4px 10px
+      );
+    }
+
+    .mockup-diapositiva {
+      width: 98%;
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(145deg, #f6f7fa 0%, #dce3ee 100%);
+      border-radius: 6px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.36);
+    }
+
+    .mockup-diapositiva .m-bar {
+      width: 55%;
+      height: 9px;
+      border-radius: 2px;
+      background: #102546;
+    }
+
+    .mockup-diapositiva .m-cols {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+      height: 64%;
+    }
+
+    .mockup-diapositiva .m-text {
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(16, 37, 70, 0.24) 0 4px,
+        transparent 4px 10px
+      );
+    }
+
+    .mockup-diapositiva .m-chart {
+      border-radius: 4px;
+      background: linear-gradient(180deg, rgba(184, 154, 86, 0.38) 0%, #17325b 100%);
+    }
+
+    .tile-footer {
+      padding: 18px;
+      text-align: center;
+      background: linear-gradient(180deg, #0e213e 0%, #0a1930 100%);
+    }
+
+    .tile-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+      transition: color 0.2s ease;
+    }
+
+    .tile.is-active .tile-title,
+    .tile:hover .tile-title {
+      color: #e4cfa0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 10, 20, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(94vw, 660px);
+      background: var(--bg-mid);
+      border-radius: 22px;
+      padding: 28px 24px 24px;
+      text-align: center;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .modal-card h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    #qrContainer {
+      background: #ffffff;
+      padding: 22px;
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: min(84vw, 72vh, 560px);
+      max-width: 100%;
+      margin-bottom: 20px;
+    }
+
+    #qrContainer img,
+    #qrContainer canvas {
+      width: 100%;
+      height: auto;
+    }
+
+    .btn-ghost {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 28px;
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 920px) {
+      header {
+        padding: 18px 20px 6px;
+      }
+
+      .logo {
+        height: 46px;
+      }
+
+      main {
+        padding: 14px 20px 28px;
+      }
+
+      .menu-grid {
+        grid-template-columns: 1fr;
+        max-width: 330px;
+        gap: 16px;
+      }
+
+      .tile {
+        border-radius: 14px;
+      }
+
+      .tile.is-active {
+        transform: none;
+        border-color: transparent;
+        box-shadow: var(--shadow-card);
+      }
+
+      .tile.is-active .tile-title {
+        color: var(--text-main);
+      }
+
+      .tile:hover,
+      .tile:active,
+      .tile:focus-visible {
+        transform: translateY(-3px);
+        border-color: var(--accent-border);
+        box-shadow: var(--shadow-active);
+      }
+
+      .tile:hover .tile-title,
+      .tile:active .tile-title {
+        color: #e4cfa0;
+      }
+
+      .preview-box {
+        aspect-ratio: 16 / 10;
+        padding: 6px;
+      }
+
+      .tile-footer {
+        padding: 12px 14px;
+      }
+
+      .tile-title {
+        font-size: 1.08rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .qr-btn span {
+        display: none;
+      }
+
+      .menu-grid {
+        max-width: 300px;
+        gap: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img class="logo" src="LogoUSB.png" alt="Logo Universidad Salesiana de Bolivia">
+
+    <button class="qr-btn" id="openQrBtn" type="button" aria-label="Mostrar código QR">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+        <path d="M14 14h3v3h-3zM20 14v3h-1M14 20h3M20 20h1"/>
+      </svg>
+      <span>Código QR</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="menu-grid" id="menuGrid" aria-label="Menú de documentos"></section>
+  </main>
+
+  <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <div class="modal-card">
+      <div id="qrContainer"></div>
+      <button class="btn-ghost" id="closeQrBtn" type="button">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    const DOCUMENTOS = [
+      {
+        titulo: "Tríptico",
+        url: "docs/triptico.pdf",
+        imagen: "previews/triptico.png",
+        mockup: `
+          <div class="mockup">
+            <div class="mockup-triptico">
+              <span></span><span></span><span></span>
+            </div>
+          </div>`
+      },
+      {
+        titulo: "Informe",
+        url: "docs/informe.pdf",
+        imagen: "previews/informe.png",
+        mockup: `
+          <div class="mockup">
+            <div class="mockup-informe">
+              <div class="m-head"></div>
+              <div class="m-title"></div>
+              <div class="m-body"></div>
+            </div>
+          </div>`
+      },
+      {
+        titulo: "Diapositiva",
+        url: "docs/diapositiva.pdf",
+        imagen: "previews/diapositiva.png",
+        mockup: `
+          <div class="mockup">
+            <div class="mockup-diapositiva">
+              <div class="m-bar"></div>
+              <div class="m-cols">
+                <div class="m-text"></div>
+                <div class="m-chart"></div>
+              </div>
+            </div>
+          </div>`
+      }
+    ];
+
+    const menuGrid = document.getElementById("menuGrid");
+    let activeIndex = 1;
+
+    DOCUMENTOS.forEach((doc, index) => {
+      const tile = document.createElement("a");
+      tile.className = "tile";
+      tile.href = doc.url;
+      tile.target = "_blank";
+      tile.rel = "noopener noreferrer";
+
+      tile.innerHTML = `
+        <div class="preview-box">
+          ${doc.mockup}
+          ${doc.imagen ? `
+            <img class="preview-bg" src="${doc.imagen}" alt="" aria-hidden="true" onerror="this.remove()">
+            <img class="preview-img" src="${doc.imagen}" alt="${doc.titulo}" onerror="this.remove()">
+          ` : ""}
+        </div>
+        <div class="tile-footer">
+          <h2 class="tile-title">${doc.titulo}</h2>
+        </div>
+      `;
+
+      tile.addEventListener("mouseenter", () => setActive(index));
+      tile.addEventListener("focus", () => setActive(index));
+      menuGrid.appendChild(tile);
+    });
+
+    const tiles = Array.from(document.querySelectorAll(".tile"));
+
+    function setActive(index) {
+      activeIndex = index;
+      tiles.forEach((tile, i) => {
+        tile.classList.toggle("is-active", i === activeIndex);
+      });
+    }
+
+    setActive(activeIndex);
+
+    document.addEventListener("keydown", e => {
+      if (qrModal.classList.contains("open")) {
+        if (e.key === "Escape") closeModal();
+        return;
+      }
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setActive((activeIndex + 1) % tiles.length);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setActive((activeIndex - 1 + tiles.length) % tiles.length);
+      } else if (e.key === "Enter") {
+        if (document.activeElement !== tiles[activeIndex]) {
+          tiles[activeIndex].click();
+        }
+      }
+    });
+
+    const qrModal = document.getElementById("qrModal");
+    const qrContainer = document.getElementById("qrContainer");
+    let qrGenerated = false;
+
+    function openModal() {
+      qrModal.classList.add("open");
+      if (!qrGenerated) {
+        new QRCode(qrContainer, {
+          text: window.location.href,
+          width: 800,
+          height: 800,
+          colorDark: "#061120",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+        qrGenerated = true;
+      }
+    }
+
+    function closeModal() {
+      qrModal.classList.remove("open");
+    }
+
+    document.getElementById("openQrBtn").addEventListener("click", openModal);
+    document.getElementById("closeQrBtn").addEventListener("click", closeModal);
+    qrModal.addEventListener("click", e => {
+      if (e.target === qrModal) closeModal();
+    });
+  </script>
+</body>
+</html>
